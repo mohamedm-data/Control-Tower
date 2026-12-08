@@ -22,7 +22,7 @@ The agents work in order, and each one passes its answer to the next as JSON.
 | **GATSBY** | Moves each flight with a risk of 70 or more to a free gate |
 | **ECHO** | Writes a passenger announcement for each gate change |
 
-## How to run it
+## How to run it...
 
 You need Python 3.10 or newer and [LM Studio](https://lmstudio.ai).
 
