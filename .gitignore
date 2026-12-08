@@ -1,0 +1,11 @@
+# Python virtual environment and cache files (each person makes their own)
+.venv/
+__pycache__/
+*.pyc
+
+# Mac and editor files
+.DS_Store
+.claude/
+
+# The original lab notebook is course material, not part of this project
+*.ipynb

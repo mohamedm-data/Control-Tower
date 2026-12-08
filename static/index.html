@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Control Tower</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='5' r='3' fill='%23f87171'/%3E%3Cpath d='M11 9h18l-4 10H15z' fill='%232dd4bf'/%3E%3Cpath d='M16 21h8l3 17H13z' fill='%232dd4bf' opacity='.7'/%3E%3C/svg%3E">
+  <!-- style.css also loads the fonts bundled in static/fonts/ (works offline) -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!--
+  The whole scene lives in one 1280x720 "stage". app.js scales it to fit
+  any screen (laptop or projector), so positions below are in stage pixels.
+-->
+<div id="stage">
+
+  <!-- ===================== TOP BAR ===================== -->
+  <header id="topbar">
+    <div class="brand">
+      <span class="beacon"></span>
+      <div>
+        <div class="brand-name">CONTROL TOWER</div>
+        <div class="brand-sub">Night shift &middot; Denver departures</div>
+      </div>
+    </div>
+
+    <div id="progress">
+      <div class="progress-head">
+        <span>MISSION PROGRESS</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-track"><div id="progress-fill"></div></div>
+      <ol class="progress-steps">
+        <li data-step="rada">1 &middot; Radar</li>
+        <li data-step="nimbus">2 &middot; Forecast</li>
+        <li data-step="gatsby">3 &middot; Gates</li>
+        <li data-step="echo">4 &middot; Announce</li>
+      </ol>
+    </div>
+
+    <div class="controls">
+      <span id="mode-tag">LIVE</span>
+      <button id="start-btn" type="button">&#9654; START</button>
+    </div>
+  </header>
+
+  <!-- ===================== THE ROOM ===================== -->
+  <main id="room">
+
+    <!-- Outside: night sky, mountains, runway and planes, seen through the windows -->
+    <div id="outside">
+      <div class="moon"></div>
+      <div id="stars"></div>
+      <svg class="mountains" viewBox="0 0 1280 60" preserveAspectRatio="none">
+        <path d="M0 60 L0 38 L90 18 L160 34 L250 8 L340 30 L420 16 L520 36 L610 12 L700 32 L790 20 L880 38 L980 10 L1070 30 L1160 18 L1280 34 L1280 60 Z"/>
+      </svg>
+      <div class="ground"></div>
+      <div class="runway"><div class="runway-lights"></div></div>
+
+      <!-- Planes (one SVG design, reused). The nose points right. -->
+      <div class="plane parked" style="left: 140px; --tail: #f472b6;"></div>
+      <div class="plane parked flipped" style="left: 860px; --tail: #fbbf24;"></div>
+      <div class="plane taxiing" style="--tail: #a78bfa;"></div>
+      <div class="plane takeoff" id="takeoff-plane" style="--tail: #2dd4bf;"></div>
+    </div>
+
+    <!-- The top wall: pillars between 5 big windows -->
+    <div id="wall">
+      <div class="pillar"></div><div class="window"></div>
+      <div class="pillar"></div><div class="window"></div>
+      <div class="pillar"></div><div class="window"></div>
+      <div class="pillar"></div><div class="window"></div>
+      <div class="pillar"></div><div class="window"></div>
+      <div class="pillar"></div>
+    </div>
+    <div id="sill"></div>
+
+    <!-- The floor, seen from above -->
+    <div id="floor"></div>
+
+    <!-- ============ STATION 1: RADA (top left) ============ -->
+    <section class="station left top" id="station-rada" data-agent="rada" data-state="idle">
+      <div class="pad"></div>
+      <div class="console">
+        <div class="screen">
+          <div class="radar"><div class="sweep"></div><i class="blip" style="left:22px;top:18px"></i><i class="blip" style="left:44px;top:40px"></i><i class="blip" style="left:16px;top:44px"></i></div>
+        </div>
+        <div class="keys"></div>
+        <div class="plate">RADAR</div>
+      </div>
+      <div class="crew">
+        <div class="nametag"><b>RADA</b><small>Radar station</small></div>
+        <div class="thinking"><span></span><span></span><span></span></div>
+        <div class="robot">
+          <svg class="bot" viewBox="0 0 100 120" aria-label="RADA, a teal robot with a radar dish">
+            <ellipse class="shadow" cx="50" cy="113" rx="28" ry="5"/>
+            <rect x="48" y="10" width="4" height="16" rx="2" fill="#8aa0b8"/>
+            <g class="dish">
+              <ellipse cx="50" cy="11" rx="16" ry="5" fill="#d7e3f0"/>
+              <ellipse cx="50" cy="10" rx="11" ry="3" fill="#9fb3c8"/>
+              <circle class="blink-light" cx="50" cy="5" r="2.4" fill="#ff7a7a"/>
+            </g>
+            <g class="arm arm-l"><rect x="12" y="58" width="11" height="26" rx="5.5" fill="#14b8a6"/><circle cx="17.5" cy="86" r="5" fill="#d7e3f0"/></g>
+            <g class="arm arm-r"><rect x="77" y="58" width="11" height="26" rx="5.5" fill="#14b8a6"/><circle cx="82.5" cy="86" r="5" fill="#d7e3f0"/></g>
+            <rect x="24" y="52" width="52" height="40" rx="12" fill="#2dd4bf"/>
+            <circle cx="50" cy="73" r="9" fill="#0b2530"/>
+            <line class="belly-sweep" x1="50" y1="73" x2="50" y2="65" stroke="#5eead4" stroke-width="2" stroke-linecap="round"/>
+            <path d="M20 54 C20 34 34 22 50 22 C66 22 80 34 80 54 Z" fill="#5eead4"/>
+            <rect x="29" y="35" width="42" height="15" rx="7.5" fill="#0b2530"/>
+            <g class="eyes"><circle cx="41" cy="42.5" r="3.8" fill="#a5f3fc"/><circle cx="59" cy="42.5" r="3.8" fill="#a5f3fc"/></g>
+            <rect x="26" y="92" width="48" height="15" rx="7.5" fill="#2b3a4f"/>
+            <circle cx="36" cy="99.5" r="3.2" fill="#5b6b82"/><circle cx="50" cy="99.5" r="3.2" fill="#5b6b82"/><circle cx="64" cy="99.5" r="3.2" fill="#5b6b82"/>
+          </svg>
+        </div>
+      </div>
+      <div class="chip">IDLE</div>
+    </section>
+
+    <!-- ============ STATION 2: NIMBUS (top right) ============ -->
+    <section class="station right top" id="station-nimbus" data-agent="nimbus" data-state="idle">
+      <div class="pad"></div>
+      <div class="console">
+        <div class="screen">
+          <div class="bars" id="nimbus-bars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="keys"></div>
+        <div class="plate">FORECAST</div>
+      </div>
+      <div class="crew">
+        <div class="nametag"><b>NIMBUS</b><small>Delay forecaster</small></div>
+        <div class="thinking"><span></span><span></span><span></span></div>
+        <div class="robot">
+          <svg class="bot" viewBox="0 0 100 120" aria-label="NIMBUS, a lavender cloud-shaped robot">
+            <ellipse class="shadow" cx="50" cy="113" rx="24" ry="4.5"/>
+            <path class="drop" d="M50 5 C46 11 45 14 45 16.5 a5 5 0 0 0 10 0 C55 14 54 11 50 5Z" fill="#7dd3fc"/>
+            <rect x="49" y="20" width="2" height="8" fill="#8b7fc7"/>
+            <g class="arm arm-l"><ellipse cx="15" cy="70" rx="7" ry="11" fill="#a78bfa"/></g>
+            <g class="arm arm-r"><ellipse cx="85" cy="70" rx="7" ry="11" fill="#a78bfa"/></g>
+            <g fill="#c4b5fd">
+              <circle cx="31" cy="58" r="17"/>
+              <circle cx="50" cy="46" r="21"/>
+              <circle cx="69" cy="58" r="17"/>
+              <rect x="20" y="54" width="60" height="32" rx="16"/>
+            </g>
+            <g class="eyes"><ellipse cx="42" cy="60" rx="3.6" ry="4.6" fill="#2e1065"/><ellipse cx="58" cy="60" rx="3.6" ry="4.6" fill="#2e1065"/></g>
+            <circle cx="43.2" cy="58.4" r="1.2" fill="#fff"/><circle cx="59.2" cy="58.4" r="1.2" fill="#fff"/>
+            <path d="M45 69 Q50 73 55 69" stroke="#2e1065" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <ellipse cx="34" cy="67" rx="4.5" ry="2.6" fill="#f9a8d4" opacity=".75"/>
+            <ellipse cx="66" cy="67" rx="4.5" ry="2.6" fill="#f9a8d4" opacity=".75"/>
+            <g class="jets" fill="#7dd3fc"><ellipse cx="36" cy="95" rx="5" ry="2.6"/><ellipse cx="50" cy="97" rx="5" ry="2.6"/><ellipse cx="64" cy="95" rx="5" ry="2.6"/></g>
+          </svg>
+        </div>
+      </div>
+      <div class="chip">IDLE</div>
+    </section>
+
+    <!-- ============ STATION 3: GATSBY (bottom left) ============ -->
+    <section class="station left bottom" id="station-gatsby" data-agent="gatsby" data-state="idle">
+      <div class="pad"></div>
+      <div class="console">
+        <div class="screen">
+          <div class="gates" id="gatsby-gates"></div>
+        </div>
+        <div class="keys"></div>
+        <div class="plate">GATES</div>
+      </div>
+      <div class="crew">
+        <div class="nametag"><b>GATSBY</b><small>Gate desk</small></div>
+        <div class="thinking"><span></span><span></span><span></span></div>
+        <div class="robot">
+          <svg class="bot" viewBox="0 0 100 120" aria-label="GATSBY, an amber boxy robot with a cap and clipboard">
+            <ellipse class="shadow" cx="50" cy="113" rx="26" ry="5"/>
+            <rect x="36" y="94" width="9" height="13" rx="3" fill="#475569"/>
+            <rect x="55" y="94" width="9" height="13" rx="3" fill="#475569"/>
+            <rect x="32" y="104" width="15" height="6" rx="3" fill="#334155"/>
+            <rect x="53" y="104" width="15" height="6" rx="3" fill="#334155"/>
+            <g class="arm arm-l"><rect x="13" y="60" width="10" height="26" rx="5" fill="#d97706"/><circle cx="18" cy="88" r="4.5" fill="#e2e8f0"/></g>
+            <g class="arm arm-r"><rect x="77" y="60" width="10" height="26" rx="5" fill="#d97706"/><circle cx="82" cy="88" r="4.5" fill="#e2e8f0"/></g>
+            <rect x="23" y="58" width="54" height="38" rx="9" fill="#f59e0b"/>
+            <rect x="31" y="66" width="14" height="9" rx="2" fill="#fde68a"/>
+            <rect x="33" y="69" width="10" height="1.6" fill="#92400e"/>
+            <g class="clipboard">
+              <rect x="56" y="66" width="22" height="28" rx="3" fill="#e2e8f0"/>
+              <rect x="62" y="63" width="10" height="5" rx="2" fill="#64748b"/>
+              <rect x="60" y="73" width="14" height="2" rx="1" fill="#94a3b8"/>
+              <rect x="60" y="78" width="14" height="2" rx="1" fill="#94a3b8"/>
+              <rect x="60" y="83" width="9" height="2" rx="1" fill="#94a3b8"/>
+            </g>
+            <rect x="22" y="20" width="56" height="40" rx="10" fill="#fbbf24"/>
+            <rect x="28" y="30" width="44" height="18" rx="5" fill="#1e1b4b"/>
+            <g class="eyes"><rect x="36" y="35" width="8" height="8" rx="2" fill="#fde68a"/><rect x="56" y="35" width="8" height="8" rx="2" fill="#fde68a"/></g>
+            <path d="M25 22 Q50 2 75 22 Z" fill="#1e3a8a"/>
+            <rect x="18" y="19" width="64" height="6" rx="3" fill="#1d4ed8"/>
+            <circle cx="50" cy="13" r="3.2" fill="#fde68a"/>
+          </svg>
+        </div>
+      </div>
+      <div class="chip">IDLE</div>
+    </section>
+
+    <!-- ============ STATION 4: ECHO (bottom right) ============ -->
+    <section class="station right bottom" id="station-echo" data-agent="echo" data-state="idle">
+      <div class="pad"></div>
+      <div class="console">
+        <div class="screen">
+          <div class="wave" id="echo-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="keys"></div>
+        <div class="plate">ANNOUNCER</div>
+      </div>
+      <div class="crew">
+        <div class="nametag"><b>ECHO</b><small>Announcer booth</small></div>
+        <div class="thinking"><span></span><span></span><span></span></div>
+        <div class="robot">
+          <svg class="bot" viewBox="0 0 100 120" aria-label="ECHO, a tall pink capsule robot with a headset">
+            <ellipse class="shadow" cx="50" cy="113" rx="22" ry="4.5"/>
+            <ellipse cx="50" cy="104" rx="19" ry="6" fill="#334155"/>
+            <g class="arm arm-l"><rect x="19" y="58" width="9" height="24" rx="4.5" fill="#db2777"/></g>
+            <g class="arm arm-r"><rect x="72" y="58" width="9" height="24" rx="4.5" fill="#db2777"/></g>
+            <rect x="28" y="16" width="44" height="88" rx="22" fill="#f472b6"/>
+            <rect x="34" y="26" width="32" height="22" rx="10" fill="#3b0a24"/>
+            <g class="eyes"><circle cx="43" cy="37" r="3.4" fill="#fbcfe8"/><circle cx="57" cy="37" r="3.4" fill="#fbcfe8"/></g>
+            <path d="M26 34 C26 9 74 9 74 34" stroke="#1f2937" stroke-width="4" fill="none"/>
+            <rect x="21" y="27" width="9" height="16" rx="4" fill="#1f2937"/>
+            <rect x="70" y="27" width="9" height="16" rx="4" fill="#1f2937"/>
+            <path d="M25 42 Q24 55 38 55" stroke="#1f2937" stroke-width="2.5" fill="none"/>
+            <circle cx="39" cy="55" r="3.2" fill="#1f2937"/>
+            <circle cx="50" cy="76" r="10" fill="#be185d"/>
+            <g fill="#fbcfe8"><circle cx="46" cy="72" r="1.6"/><circle cx="54" cy="72" r="1.6"/><circle cx="50" cy="76" r="1.6"/><circle cx="46" cy="80" r="1.6"/><circle cx="54" cy="80" r="1.6"/></g>
+            <g class="waves" stroke="#f9a8d4" fill="none" stroke-width="2.5" stroke-linecap="round">
+              <path d="M80 66 q5 8 0 16"/><path d="M87 61 q8 13 0 26"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="chip">IDLE</div>
+    </section>
+
+    <!-- ============ CENTER: DEPARTURES BOARD ============ -->
+    <section id="board">
+      <div class="board-head">
+        <div class="board-title">DEPARTURES</div>
+        <div class="board-sub">CA Airlines &middot; Denver &middot; this afternoon</div>
+      </div>
+      <div class="board-cols" id="board-cols"></div>
+      <div id="board-rows"></div>
+      <div class="board-foot">
+        <span id="board-note">WAITING FOR RADAR...</span>
+        <span id="board-rule">RISK &ge; 70 &rarr; GATE CHANGE</span>
+      </div>
+    </section>
+
+    <!-- ============ CAPTION BAR: what the active agent is saying ============ -->
+    <section id="caption">
+      <div id="cap-avatar"></div>
+      <div class="cap-body">
+        <div id="cap-name">CONTROL TOWER</div>
+        <div id="cap-text">Night shift in Denver. Press Start and watch the crew run the afternoon departures.</div>
+      </div>
+    </section>
+
+    <div id="confetti"></div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+{
+  "airport": "Denver",
+  "shift": "Afternoon departures",
+  "gates": ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8"],
+  "gate_rule": "A flight holds its gate for the 60 minutes before it departs.",
+  "radar_feed": [
+    {
+      "flt": "ca101",
+      "origin": "denver",
+      "dest": "phoenix",
+      "dep_time": "1:05pm",
+      "gate": "gate b1",
+      "wx": "phoenix - sunny, 78F, light winds"
+    },
+    {
+      "flt": "CA-214",
+      "origin": "Denver",
+      "dest": "CHICAGO",
+      "dep_time": "14:10",
+      "gate": "b4",
+      "wx": "CHICAGO: severe thunderstorms w/ lightning, ground stop until 3:30pm"
+    },
+    {
+      "flt": "ca 237",
+      "origin": "denver ",
+      "dest": "seattle",
+      "dep_time": "2:35 PM",
+      "gate": "Gate B2",
+      "wx": "seattle: light rain, good visibility, calm winds"
+    },
+    {
+      "flt": "Ca305",
+      "origin": "DENVER",
+      "dest": "boston",
+      "dep_time": "2:50pm",
+      "gate": "B6",
+      "wx": "BOSTON - heavy snow, runways being plowed, de-icing required for all flights"
+    },
+    {
+      "flt": "ca 330",
+      "origin": "Denver",
+      "dest": "miami",
+      "dep_time": "3:20 pm",
+      "gate": "gate B4",
+      "wx": "Miami: partly cloudy, 82F"
+    },
+    {
+      "flt": "CA412",
+      "origin": "denver",
+      "dest": "Dallas",
+      "dep_time": "16:00",
+      "gate": "b6",
+      "wx": "dallas - clear skies, light breeze"
+    }
+  ]
+}

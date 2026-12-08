@@ -1,0 +1,203 @@
+{
+  "saved_at": "2026-12-08T16:53:11",
+  "model": "mistral-7b-instruct-v0.2",
+  "events": [
+    {
+      "type": "mission_start",
+      "t": 0.01,
+      "mode": "live",
+      "model": "mistral-7b-instruct-v0.2",
+      "threshold": 70,
+      "airport": "Denver",
+      "gates": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B8"
+      ]
+    },
+    {
+      "type": "agent_start",
+      "t": 0.01,
+      "agent": "rada"
+    },
+    {
+      "type": "agent_done",
+      "t": 10.22,
+      "agent": "rada",
+      "result": {
+        "flights": [
+          {
+            "flight": "CA 101",
+            "from": "Denver",
+            "to": "Phoenix",
+            "departure": "13:05",
+            "gate": "B1",
+            "weather": "Phoenix - sunny, 78F, light winds"
+          },
+          {
+            "flight": "CA 214",
+            "from": "Denver",
+            "to": "Chicago",
+            "departure": "14:10",
+            "gate": "B4",
+            "weather": "Chicago: Severe thunderstorms w/ lightning, ground stop until 15:30"
+          },
+          {
+            "flight": "CA 237",
+            "from": "Denver",
+            "to": "Seattle",
+            "departure": "14:35",
+            "gate": "B2",
+            "weather": "Seattle: Light rain, good visibility, calm winds"
+          },
+          {
+            "flight": "CA 305",
+            "from": "Denver",
+            "to": "Boston",
+            "departure": "14:50",
+            "gate": "B6",
+            "weather": "Boston - Heavy snow, runways being plowed, de-icing required for all flights"
+          },
+          {
+            "flight": "CA 330",
+            "from": "Denver",
+            "to": "Miami",
+            "departure": "15:20",
+            "gate": "B4",
+            "weather": "Miami: Partly cloudy, 82F"
+          },
+          {
+            "flight": "CA 412",
+            "from": "Denver",
+            "to": "Dallas",
+            "departure": "16:00",
+            "gate": "B6",
+            "weather": "Dallas - Clear skies, light breeze"
+          }
+        ]
+      },
+      "source": "model",
+      "attempts": 1
+    },
+    {
+      "type": "agent_start",
+      "t": 11.23,
+      "agent": "nimbus"
+    },
+    {
+      "type": "agent_done",
+      "t": 20.09,
+      "agent": "nimbus",
+      "result": {
+        "predictions": [
+          {
+            "flight": "CA 101",
+            "risk_score": 39,
+            "status": "On time",
+            "delay_minutes": 0,
+            "reason": "Sunny weather in Phoenix with light winds"
+          },
+          {
+            "flight": "CA 214",
+            "risk_score": 75,
+            "status": "Delayed",
+            "delay_minutes": 60,
+            "reason": "Severe thunderstorms with lightning in Chicago causing a ground stop"
+          },
+          {
+            "flight": "CA 237",
+            "risk_score": 45,
+            "status": "On time",
+            "delay_minutes": 0,
+            "reason": "Light rain in Seattle but good visibility and calm winds"
+          },
+          {
+            "flight": "CA 305",
+            "risk_score": 70,
+            "status": "Delayed",
+            "delay_minutes": 90,
+            "reason": "Heavy snow in Boston requiring runway plowing and de-icing for all flights"
+          },
+          {
+            "flight": "CA 330",
+            "risk_score": 45,
+            "status": "On time",
+            "delay_minutes": 0,
+            "reason": "Partly cloudy weather in Miami with warm temperatures"
+          },
+          {
+            "flight": "CA 412",
+            "risk_score": 5,
+            "status": "On time",
+            "delay_minutes": 0,
+            "reason": "Clear skies and light breeze in Dallas"
+          }
+        ]
+      },
+      "source": "model",
+      "attempts": 1
+    },
+    {
+      "type": "agent_start",
+      "t": 21.09,
+      "agent": "gatsby"
+    },
+    {
+      "type": "agent_done",
+      "t": 24.43,
+      "agent": "gatsby",
+      "result": {
+        "gate_changes": [
+          {
+            "flight": "CA 214",
+            "old_gate": "B4",
+            "new_gate": "B3",
+            "why": "Severe thunderstorms in Chicago cause CA 214 to clash with CA 330 at B4."
+          },
+          {
+            "flight": "CA 305",
+            "old_gate": "B6",
+            "new_gate": "B8",
+            "why": "Heavy snow in Boston requires CA 305 to have a new gate, as it would clash with CA 412 at B6."
+          }
+        ]
+      },
+      "source": "model",
+      "attempts": 1
+    },
+    {
+      "type": "agent_start",
+      "t": 25.44,
+      "agent": "echo"
+    },
+    {
+      "type": "agent_done",
+      "t": 28.51,
+      "agent": "echo",
+      "result": {
+        "announcements": [
+          {
+            "flight": "CA 214",
+            "text": "Attention passengers of CA 214 to Chicago, your flight has moved to gate B3. Departure is now estimated for 3:10 PM due to severe weather conditions in Chicago. We apologize for the delay."
+          },
+          {
+            "flight": "CA 305",
+            "text": "Passengers of CA 305 bound for Boston, please proceed to gate B8. Your flight's new estimated departure time is 4:20 PM due to heavy snow in Boston. Apologies for the delay."
+          }
+        ]
+      },
+      "source": "model",
+      "attempts": 1
+    },
+    {
+      "type": "mission_complete",
+      "t": 28.51,
+      "saved": true
+    }
+  ]
+}
