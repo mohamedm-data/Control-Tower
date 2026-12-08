@@ -72,5 +72,3 @@ static/             the website: index.html, style.css, app.js, fonts
 docs/               the slides (PDF) and a screenshot
 ```
 
-The fonts in `static/fonts/` are free under the SIL Open Font License. Their
-licence files are in the same folder.
